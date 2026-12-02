@@ -1,5 +1,5 @@
-import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component, Input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonBackButton,
@@ -9,7 +9,9 @@ import {
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { calendar } from 'ionicons/icons';
-import { PRODUCTOS, Producto } from '../../data/productos';
+
+import type { Producto } from '../../data/productos';
+import { PRODUCTOS } from '../../data/productos';
 
 @Component({
   selector: 'app-detalle',
@@ -44,21 +46,21 @@ export class DetallePage {
     return Math.hypot(dx, dy);
   }
 
-  inicioToque(ev: TouchEvent) {
+  inicioToque(ev: TouchEvent): void {
     if (ev.touches.length === 2) {
       this.distanciaInicial = this.distancia(ev.touches);
       this.escalaInicial = this.escala;
     }
   }
 
-  moverToque(ev: TouchEvent) {
+  moverToque(ev: TouchEvent): void {
     if (ev.touches.length === 2) {
       const nueva = this.escalaInicial * (this.distancia(ev.touches) / this.distanciaInicial);
       this.escala = Math.min(Math.max(nueva, 1), 4);
     }
   }
 
-  reservarPorWhatsApp(p: Producto) {
+  reservarPorWhatsApp(p: Producto): void {
     const mensaje = `Hola, quiero reservar el ${p.nombre} talla ${this.tallaElegida} pagando el 20% de depósito (RD$ ${p.precio * 0.2}).`;
     window.open(`https://wa.me/18494100219?text=${encodeURIComponent(mensaje)}`, '_blank');
   }

@@ -38,7 +38,7 @@
     </ion-list>
 
     <div class="boton-reservar">
-  <ion-button expand="block" color="dark" shape="round" [disabled]="!tallaElegida" (click)="reservarPorWhatsApp(p)">
+  <ion-button expand="block" color="dark" shape="round" [disabled]="!tallaElegida" (click)="reservar(p)">
     Reservar con 20% · RD$ {{ p.precio * 0.2 | number }}
   </ion-button>
 </div>

@@ -12,6 +12,10 @@ import { calendar } from 'ionicons/icons';
 
 import type { Producto } from '../../data/productos';
 import { PRODUCTOS } from '../../data/productos';
+import { ToastController } from '@ionic/angular';
+import { OfflineService } from '../../services/offline.service';
+import { NetworkService } from '../../services/network.service';
+import type { ReservaPendiente } from '../../models/reserva-pendiente';
 
 @Component({
   selector: 'app-detalle',
@@ -32,7 +36,11 @@ export class DetallePage {
   private distanciaInicial = 0;
   private escalaInicial = 1;
 
-  constructor() {
+    constructor(
+    private offline: OfflineService,
+    private red: NetworkService,
+    private toast: ToastController,
+  ) {
     addIcons({ calendar });
   }
 
@@ -64,4 +72,36 @@ export class DetallePage {
     const mensaje = `Hola, quiero reservar el ${p.nombre} talla ${this.tallaElegida} pagando el 20% de depósito (RD$ ${p.precio * 0.2}).`;
     window.open(`https://wa.me/18494100219?text=${encodeURIComponent(mensaje)}`, '_blank');
   }
-}
+  
+    
+  async reservar(p: Producto): Promise<void> {
+    if (this.tallaElegida === undefined) return;
+
+    const enLinea = await this.red.estaEnLinea();
+
+    if (enLinea) {
+      this.reservarPorWhatsApp(p);
+    
+      return;
+    } 
+    const reserva: ReservaPendiente = {
+      id: Date.now().toString(),
+      productoId: p.id,
+      nombre: p.nombre,
+      talla: this.tallaElegida,
+      precio: p.precio,
+      deposito: p.precio * 0.2,
+      fecha: new Date().toISOString(),
+    };
+    await this.offline.guardarPendiente(reserva);
+
+    const t = await this.toast.create({
+      message: 'Estás sin conexión, tus datos se guardarán localmente',
+      duration: 3000,
+      position: 'bottom',
+      color: 'dark',
+    });
+    await t.present();
+  }
+  }
+

@@ -1,11 +1,31 @@
 import { Injectable } from '@angular/core';
+import { Storage } from '@ionic/storage-angular';
+import { ReservaPendiente } from '../models/reserva-pendiente';
 
-import type { ReservaPendiente } from '../models/reserva-pendiente';
+const CLAVE = 'reservas_pendientes';
 
 @Injectable({ providedIn: 'root' })
 export class OfflineService {
-  // Lo implementa Carlos con @ionic/storage-angular
-  async guardarPendiente(_r: ReservaPendiente): Promise<void> {}
-  async obtenerPendientes(): Promise<ReservaPendiente[]> { return []; }
-  async limpiarPendientes(): Promise<void> {}
+  private listo: Promise<Storage>;
+
+  constructor(private storage: Storage) {
+    this.listo = this.storage.create();
+  }
+
+  async obtenerPendientes(): Promise<ReservaPendiente[]> {
+    const db = await this.listo;
+    return (await db.get(CLAVE)) ?? [];
+  }
+
+  async guardarPendiente(r: ReservaPendiente): Promise<void> {
+    const db = await this.listo;
+    const lista = await this.obtenerPendientes();
+    lista.push(r);
+    await db.set(CLAVE, lista);
+  }
+
+  async limpiarPendientes(): Promise<void> {
+    const db = await this.listo;
+    await db.set(CLAVE, []);
+  }
 }

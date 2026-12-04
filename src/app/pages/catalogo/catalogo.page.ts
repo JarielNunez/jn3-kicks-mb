@@ -1,6 +1,9 @@
-import { Component, inject, AfterViewInit, ElementRef, QueryList, ViewChildren } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import type { AfterViewInit, QueryList} from '@angular/core';
+import { Component, inject, ElementRef, ViewChildren } from '@angular/core';
 import { RouterLink, Router} from '@angular/router';
+import type {
+  RefresherCustomEvent} from '@ionic/angular';
 import {
   IonContent,
   IonHeader,
@@ -14,11 +17,12 @@ import {
   IonCardSubtitle,
   IonCardContent,
   IonRefresher,
-  IonRefresherContent,
-  RefresherCustomEvent, IonFab, IonFabButton, IonIcon, IonFabList, GestureController, ActionSheetController } from '@ionic/angular';
+  IonRefresherContent, IonFab, IonFabButton, IonIcon, IonFabList, GestureController, ActionSheetController } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { add, calendar, logoWhatsapp, eye } from 'ionicons/icons';
-import { PRODUCTOS, Producto } from '../../data/productos';
+
+import type { Producto } from '../../data/productos';
+import { PRODUCTOS } from '../../data/productos';
 
 @Component({
   selector: 'app-catalogo',

@@ -117,3 +117,25 @@ ion-note {
 ion-item.selected {
   --color: var(--ion-color-primary);
 }
+
+/* Indicador de conexión, fijo sobre todas las pantallas */
+.banner-red {
+  position: fixed;
+  left: 12px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 20px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #fff;
+  background: #2dd36f; /* verde: en línea */
+  transition: background 0.3s;
+}
+
+.banner-red.offline {
+  background: #eb445a; /* rojo: sin conexión */
+}

@@ -1,13 +1,16 @@
-import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { Component } from '@angular/core';
+import type { RefresherCustomEvent} from '@ionic/angular';
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
   IonList, IonItemSliding, IonItem, IonItemOptions, IonItemOption, IonLabel,
-  IonThumbnail, IonIcon, IonRefresher, IonRefresherContent, RefresherCustomEvent,
+  IonThumbnail, IonIcon, IonRefresher, IonRefresherContent
 } from '@ionic/angular';
 import { addIcons } from 'ionicons';
 import { trash } from 'ionicons/icons';
-import { PRODUCTOS, Producto } from '../../data/productos';
+
+import type { Producto } from '../../data/productos';
+import { PRODUCTOS } from '../../data/productos';
 
 interface Reserva {
   id: number;

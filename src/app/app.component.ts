@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { AsyncPipe } from '@angular/common';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive } from '@angular/router';
 import {
   IonApp,
@@ -22,13 +23,17 @@ import {
   personOutline, personSharp,
   chatbubblesOutline, chatbubblesSharp,
   informationCircleOutline, informationCircleSharp,
+  wifiOutline, cloudOfflineOutline,
 } from 'ionicons/icons';
+
+import { NetworkService } from './services/network.service';
 
 @Component({
   selector: 'app-root',
   templateUrl: 'app.component.html',
   styleUrls: ['app.component.scss'],
   imports: [
+    AsyncPipe,
     RouterLink,
     RouterLinkActive,
     IonApp,
@@ -47,6 +52,10 @@ import {
   ],
 })
 export class AppComponent {
+  // Servicio de red: el banner escucha su estado en tiempo real
+  private network = inject(NetworkService);
+  protected readonly online$ = this.network.isOnline$;
+
   protected readonly appPages = [
     { title: 'Catálogo', url: '/catalogo', icon: 'storefront' },
     { title: 'Mis reservas', url: '/reservas', icon: 'calendar' },
@@ -62,6 +71,7 @@ export class AppComponent {
       personOutline, personSharp,
       chatbubblesOutline, chatbubblesSharp,
       informationCircleOutline, informationCircleSharp,
+      wifiOutline, cloudOfflineOutline,
     });
   }
 }

@@ -26,10 +26,15 @@
             </ion-menu-toggle>
           }
         </ion-list>
-
-     
       </ion-content>
     </ion-menu>
     <ion-router-outlet id="main-content"></ion-router-outlet>
   </ion-split-pane>
+
+  <!-- Detector de red: se actualiza en tiempo real con NetworkService -->
+  @let online = online$ | async;
+  <div class="banner-red" [class.offline]="!online">
+    <ion-icon [name]="online ? 'wifi-outline' : 'cloud-offline-outline'"></ion-icon>
+    {{ online ? 'En línea' : 'Sin conexión' }}
+  </div>
 </ion-app>

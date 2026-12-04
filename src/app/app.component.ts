@@ -27,6 +27,7 @@ import {
 } from 'ionicons/icons';
 
 import { NetworkService } from './services/network.service';
+import { SyncService } from './services/sync.service';
 
 @Component({
   selector: 'app-root',
@@ -65,7 +66,11 @@ export class AppComponent {
   ];
 
   constructor() {
+    // Arranca el sincronizador: envía la cola cada vez que vuelve la conexión
+    inject(SyncService).iniciar();
+
     addIcons({
+      
       storefrontOutline, storefrontSharp,
       calendarOutline, calendarSharp,
       personOutline, personSharp,

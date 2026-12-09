@@ -63,6 +63,7 @@ export class AppComponent {
     { title: 'Perfil', url: '/folder/Perfil', icon: 'person' },
     { title: 'Contacto', url: '/folder/Contacto', icon: 'chatbubbles' },
     { title: 'Sobre JN3 KICKS', url: '/folder/Nosotros', icon: 'information-circle' },
+    { title: 'Tienda cercana', url: '/tienda-cercana', icon: 'bluetooth' },
   ];
 
   constructor() {

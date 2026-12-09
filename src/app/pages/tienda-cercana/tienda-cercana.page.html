@@ -1,0 +1,66 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Tienda cercana</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content class="ion-padding">
+
+  @if (tienda$ | async; as tienda) {
+    <ion-card class="tienda">
+      <ion-card-header>
+        <ion-card-title>📍 Estás en JN3 KICKS</ion-card-title>
+      </ion-card-header>
+      <ion-card-content>
+        <p>
+          Señal: {{ tienda.rssi }} dBm —
+          @switch (tienda.nivel) {
+            @case ('mostrador') { Estás en el mostrador }
+            @case ('tienda') { Estás dentro de la tienda }
+            @default { Acércate a la tienda }
+          }
+        </p>
+        <ion-button expand="block" shape="round" color="dark" routerLink="/reservas">
+          Mostrar mi reserva
+        </ion-button>
+      </ion-card-content>
+    </ion-card>
+  } @else {
+    <ion-text>
+      <p>{{ escaneando ? 'Buscando la tienda…' : 'Toca Escanear para buscar la tienda JN3 KICKS.' }}</p>
+    </ion-text>
+    @if (escaneando) {
+      <ion-spinner name="dots"></ion-spinner>
+    }
+  }
+
+  @if (error) {
+    <ion-text color="danger"><p>{{ error }}</p></ion-text>
+  }
+
+  @if (!escaneando) {
+    <ion-button expand="block" shape="round" color="dark" (click)="iniciarEscaneo()">
+      Escanear
+    </ion-button>
+  } @else {
+    <ion-button expand="block" shape="round" fill="outline" color="dark" (click)="detenerEscaneo()">
+      Detener
+    </ion-button>
+  }
+
+  <ion-list>
+    <ion-list-header>Dispositivos cercanos</ion-list-header>
+    @for (d of (dispositivos$ | async) ?? []; track d.id) {
+      <ion-item>
+        <ion-label>{{ d.nombre }}</ion-label>
+        <ion-note slot="end">{{ d.rssi }} dBm</ion-note>
+      </ion-item>
+    } @empty {
+      <ion-item><ion-label>Sin dispositivos todavía</ion-label></ion-item>
+    }
+  </ion-list>
+
+</ion-content>

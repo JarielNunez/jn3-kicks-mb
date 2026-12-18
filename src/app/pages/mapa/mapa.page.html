@@ -1,0 +1,36 @@
+<ion-header>
+  <ion-toolbar>
+    <ion-buttons slot="start">
+      <ion-menu-button></ion-menu-button>
+    </ion-buttons>
+    <ion-title>Mapa</ion-title>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content>
+  <div id="mapa"></div>
+
+  <ion-card class="info">
+    <ion-card-content>
+      @if (error()) {
+        <strong>{{ error() }}</strong>
+      } @else if (lat() !== null) {
+        Lat: {{ lat()!.toFixed(6) }}<br />
+        Lng: {{ lng()!.toFixed(6) }}<br />
+        Precisión: {{ precision()!.toFixed(0) }} m
+
+        @if (dentro() === true) {
+          <p><strong>Estás cerca de JN3 KICKS, pasa a retirar tu reserva</strong></p>
+        } @else if (dentro() === false) {
+          <p>Estás a {{ distancia()!.toFixed(0) }} m de la tienda</p>
+        }
+
+        <ion-button expand="block" shape="round" color="dark" (click)="fijarTiendaAqui()">
+          Fijar tienda aquí (modo demo)
+        </ion-button>
+      } @else {
+        Buscando tu ubicación...
+      }
+    </ion-card-content>
+  </ion-card>
+</ion-content>

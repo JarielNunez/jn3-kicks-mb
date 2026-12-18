@@ -30,4 +30,8 @@ export const routes: Routes = [
     path: 'ubicacion',
     loadComponent: () => import('./pages/ubicacion/ubicacion.page').then((m) => m.UbicacionPage),
   },
+  {
+    path: 'mapa',
+    loadComponent: () => import('./pages/mapa/mapa.page').then((m) => m.MapaPage),
+  },
 ];

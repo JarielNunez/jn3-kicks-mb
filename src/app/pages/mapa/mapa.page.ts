@@ -1,18 +1,21 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import {
   IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-  IonCard, IonCardContent,
+  IonCard, IonCardContent, IonButton, ToastController,
 } from '@ionic/angular';
 import * as L from 'leaflet';
 import { Geolocation } from '@capacitor/geolocation';
 import { Capacitor } from '@capacitor/core';
+import { distanciaMetros } from '../../utils/haversine';
 
 L.Icon.Default.mergeOptions({
- iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
+  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
   iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
   shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
 });
 L.Icon.Default.imagePath = '';
+
+const RADIO = 100; // metros
 
 @Component({
   selector: 'app-mapa',
@@ -20,24 +23,38 @@ L.Icon.Default.imagePath = '';
   styleUrls: ['./mapa.page.scss'],
   imports: [
     IonContent, IonHeader, IonTitle, IonToolbar, IonButtons, IonMenuButton,
-    IonCard, IonCardContent,
+    IonCard, IonCardContent, IonButton,
   ],
 })
 export class MapaPage {
+  private toastCtrl = inject(ToastController);
+
   private mapa?: L.Map;
   private marcador?: L.Marker;
+  private circulo?: L.Circle;
   private watchId?: string;
+
+  // Ubicación de la tienda (provisional; con el botón demo se fija a tu posición real)
+  private tienda = { lat: 18.4861, lng: -69.9312 };
 
   lat = signal<number | null>(null);
   lng = signal<number | null>(null);
   precision = signal<number | null>(null);
   error = signal('');
+  distancia = signal<number | null>(null);
+  dentro = signal<boolean | null>(null);
 
   async ionViewDidEnter() {
-    this.mapa = L.map('mapa').setView([18.4861, -69.9312], 15);
+    this.mapa = L.map('mapa').setView([this.tienda.lat, this.tienda.lng], 15);
 
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       attribution: '&copy; OpenStreetMap contributors',
+    }).addTo(this.mapa);
+
+    this.circulo = L.circle([this.tienda.lat, this.tienda.lng], {
+      radius: RADIO,
+      color: '#e11d2e',
+      fillOpacity: 0.12,
     }).addTo(this.mapa);
 
     setTimeout(() => this.mapa?.invalidateSize(), 200);
@@ -47,7 +64,7 @@ export class MapaPage {
 
   private async iniciarSeguimiento() {
     try {
-       let permisos = await Geolocation.checkPermissions();
+      let permisos = await Geolocation.checkPermissions();
       if (permisos.location !== 'granted' && Capacitor.isNativePlatform()) {
         permisos = await Geolocation.requestPermissions();
       }
@@ -72,7 +89,7 @@ export class MapaPage {
         },
       );
     } catch (e) {
-        console.error('Error de ubicación:', e);
+      console.error('Error de ubicación:', e);
       this.error.set('No se pudo iniciar la ubicación. Revisa permisos y GPS.');
     }
   }
@@ -92,6 +109,40 @@ export class MapaPage {
       this.marcador.setLatLng(punto);
       this.mapa.panTo(punto);
     }
+
+    this.evaluarGeocerca(lat, lng);
+  }
+
+  private async evaluarGeocerca(lat: number, lng: number) {
+    const d = distanciaMetros(lat, lng, this.tienda.lat, this.tienda.lng);
+    this.distancia.set(d);
+
+    const ahoraDentro = d <= RADIO;
+
+    // Solo avisamos cuando el estado CAMBIA (entra o sale)
+    if (this.dentro() !== ahoraDentro) {
+      this.dentro.set(ahoraDentro);
+      const toast = await this.toastCtrl.create({
+        message: ahoraDentro
+          ? 'Estás cerca de JN3 KICKS, pasa a retirar tu reserva'
+          : 'Saliste de la zona de JN3 KICKS',
+        duration: 3000,
+        position: 'top',
+      });
+      await toast.present();
+    }
+  }
+
+  // Modo demo: la tienda pasa a ser tu posición REAL actual
+  fijarTiendaAqui() {
+    const lat = this.lat();
+    const lng = this.lng();
+    if (lat === null || lng === null) return;
+
+    this.tienda = { lat, lng };
+    this.circulo?.setLatLng([lat, lng]);
+    this.dentro.set(null); // fuerza a reevaluar y avisar
+    this.evaluarGeocerca(lat, lng);
   }
 
   async ionViewWillLeave() {
@@ -102,5 +153,6 @@ export class MapaPage {
     this.mapa?.remove();
     this.mapa = undefined;
     this.marcador = undefined;
+    this.circulo = undefined;
   }
 }

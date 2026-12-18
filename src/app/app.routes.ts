@@ -22,4 +22,8 @@ export const routes: Routes = [
     path: 'reservas',
     loadComponent: () => import('./pages/reservas/reservas.page').then((m) => m.ReservasPage),
   },
+  {
+    path: 'ubicacion',
+    loadComponent: () => import('./pages/ubicacion/ubicacion.page').then((m) => m.UbicacionPage),
+  },
 ];

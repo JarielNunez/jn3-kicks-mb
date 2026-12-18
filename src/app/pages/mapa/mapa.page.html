@@ -9,4 +9,18 @@
 
 <ion-content>
   <div id="mapa"></div>
+
+  <ion-card class="info">
+    <ion-card-content>
+      @if (error()) {
+        <strong>{{ error() }}</strong>
+      } @else if (lat() !== null) {
+        Lat: {{ lat()!.toFixed(6) }}<br />
+        Lng: {{ lng()!.toFixed(6) }}<br />
+        Precisión: {{ precision()!.toFixed(0) }} m
+      } @else {
+        Buscando tu ubicación...
+      }
+    </ion-card-content>
+  </ion-card>
 </ion-content>

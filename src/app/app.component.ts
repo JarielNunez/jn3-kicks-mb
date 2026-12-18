@@ -23,6 +23,7 @@ import {
   personOutline, personSharp,
   chatbubblesOutline, chatbubblesSharp,
   informationCircleOutline, informationCircleSharp,
+    mapOutline, mapSharp,
   wifiOutline, cloudOfflineOutline,
 } from 'ionicons/icons';
 
@@ -60,6 +61,7 @@ export class AppComponent {
   protected readonly appPages = [
     { title: 'Catálogo', url: '/catalogo', icon: 'storefront' },
     { title: 'Mis reservas', url: '/reservas', icon: 'calendar' },
+     { title: 'Mapa', url: '/mapa', icon: 'map' },
     { title: 'Perfil', url: '/folder/Perfil', icon: 'person' },
     { title: 'Contacto', url: '/folder/Contacto', icon: 'chatbubbles' },
     { title: 'Sobre JN3 KICKS', url: '/folder/Nosotros', icon: 'information-circle' },
@@ -76,7 +78,8 @@ export class AppComponent {
       personOutline, personSharp,
       chatbubblesOutline, chatbubblesSharp,
       informationCircleOutline, informationCircleSharp,
+      mapOutline, mapSharp,
       wifiOutline, cloudOfflineOutline,
     });
   }
-}
+} 
